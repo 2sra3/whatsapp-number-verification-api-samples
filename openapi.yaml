@@ -1,0 +1,265 @@
+openapi: 3.0.3
+info:
+  title: WhatsApp Number Verification API
+  version: 2.0.0
+  description: |
+    Check that someone really owns the WhatsApp number they gave you. They tap a link, send one pre-typed message, and you get the verified number back.
+
+    **Three steps**
+
+    1. **Register your number, once** - `POST /v1/number` returns a QR code. Scan it in WhatsApp > Settings > **Linked devices** > **Link a device**. This is the number your users will message. One number per account: scanning another replaces it. Poll `GET /v1/number` until `status` is `connected`.
+    2. **Start a verification** - `POST /v1/verifications` returns a `code` (e.g. `7K3Q-9XPD`) and a ready-made `link` (`https://wa.me/<your number>?text=...`). Put it behind a button.
+    3. **Ask if it is verified** - `GET /v1/verifications/{id}` returns `verified: true` and the user's `phone_number`, or `pending`. You may also look it up by the code.
+
+    The number comes from WhatsApp itself (the account that sent the message), not from anything the user typed.
+
+    **Use a number that is only for this.** It is linked as a quiet extra device: we never send from it and only look for the code; message text is never stored.
+
+    **Statuses:** a verification is `pending` -> `verified`, or `expired`. Your number is `connected`, `offline` (reconnecting) or `logged_out` (unlinked from the phone: scan again).
+  contact:
+    name: API support
+servers:
+  - url: https://whatsapp-number-verification1.p.rapidapi.com
+    description: RapidAPI
+tags:
+  - name: Number
+    description: Your WhatsApp number (the one your users message).
+  - name: Verifications
+security:
+  - ApiKeyAuth: []
+paths:
+  /v1/number:
+    post:
+      tags: [Number]
+      operationId: registerNumber
+      summary: Register a new number (QR code)
+      description: |
+        Starts a QR registration and returns the QR in the same response (`201`) - or `202` with `status: starting` if WhatsApp needs a second: call `GET /v1/number`.
+
+        Show the QR to the owner of the number. QR codes rotate about every 20 seconds: re-render whenever `registration.qr.payload` changes. When they scan, `status` becomes `connected`.
+
+        If you already have a number, it keeps working until the new scan succeeds, then it is replaced and unlinked. Calling this again while a QR is waiting returns that same attempt.
+      responses:
+        '201':
+          description: QR ready.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Number' }
+        '202':
+          description: Starting - poll `GET /v1/number`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Number' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    get:
+      tags: [Number]
+      operationId: getNumber
+      summary: Number status (and the live QR while scanning)
+      description: Poll every 1-2 seconds while the QR is on screen. Once `connected`, the number is ready to verify people.
+      responses:
+        '200':
+          description: Current state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Number' }
+        '401': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Number]
+      operationId: removeNumber
+      summary: Remove your number
+      description: Unlinks our device from the number's WhatsApp and erases the stored session. Verifications that are still waiting will no longer complete.
+      responses:
+        '200':
+          description: Removed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Number' }
+        '401': { $ref: '#/components/responses/Error' }
+  /v1/verifications:
+    post:
+      tags: [Verifications]
+      operationId: createVerification
+      summary: Get the verification link and code
+      description: |
+        Creates a verification for one end user. Show them the `link` (button), or the `code` together with `send_to`. They send the message, and `GET /v1/verifications/{id}` flips to `verified`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateVerification' }
+            example:
+              reference: user-42
+              expected_phone: '+201234567890'
+              ttl_seconds: 600
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Verification' }
+        '400': { $ref: '#/components/responses/Error' }
+        '409':
+          description: '`number_not_registered` (register one first) or `number_logged_out` (scan again).'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    get:
+      tags: [Verifications]
+      operationId: listVerifications
+      summary: List recent verifications
+      description: Newest first. Optional - handy for reconciling.
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: cursor, in: query, schema: { type: string }, description: 'Value of `next_cursor` from the previous page.' }
+      responses:
+        '200':
+          description: A page.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Verification' } }
+                  next_cursor: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+  /v1/verifications/{id}:
+    get:
+      tags: [Verifications]
+      operationId: getVerification
+      summary: Is it verified?
+      description: |
+        `id` is the `ver_...` id, or the code itself (`7K3Q-9XPD`). `verified: true` comes with `phone_number`. A pending verification past its time reads as `expired`.
+
+        **Add `?wait=20` and one call does the work of ten.** The request is held open until the message arrives (or the seconds run out), so you don't have to poll every couple of seconds. If it comes back `pending`, just call again. That keeps a verification at two or three requests in total.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string }, description: 'Verification id or code.' }
+        - { name: wait, in: query, required: false, schema: { type: integer, minimum: 0, maximum: 20, default: 0 }, description: 'Seconds to hold the request open while the verification is still pending. 0 answers straight away.' }
+      responses:
+        '200':
+          description: The verification.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Verification' }
+        '404': { $ref: '#/components/responses/Error' }
+  /v1/health:
+    get:
+      tags: [Verifications]
+      operationId: health
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Service state; `connector` is `up` or `down`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  service: { type: string, example: wa-verify }
+                  version: { type: string, example: 2.0.0 }
+                  connector: { type: string, enum: [up, down] }
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Direct customers send their key here (or as `Authorization - Bearer <key>`). Marketplace customers are authenticated by the marketplace.
+  schemas:
+    CreateVerification:
+      type: object
+      properties:
+        reference:
+          type: string
+          maxLength: 128
+          description: Your own id for this attempt (user id, signup id...). Echoed back.
+        expected_phone:
+          type: string
+          example: '+201234567890'
+          description: International format. When set, the code only counts if it is sent from this number; a message from any other number is ignored.
+        ttl_seconds:
+          type: integer
+          minimum: 60
+          maximum: 1800
+          default: 600
+          description: How long the user has to send the message.
+        message:
+          type: string
+          maxLength: 100
+          example: 'Hi, my verification code is {code}'
+          description: Wording of the pre-typed message. Must contain `{code}` once. Default `My verification code is {code}`.
+    Verification:
+      type: object
+      properties:
+        id: { type: string, example: ver_8Fq3Xn0b2VwYk1Zr5JtLmA }
+        status: { type: string, enum: [pending, verified, expired] }
+        verified: { type: boolean }
+        code: { type: string, example: 7K3Q-9XPD }
+        message: { type: string, description: The exact text the link pre-types. }
+        send_to: { type: string, example: '+201000000001', description: Your registered number (where the user sends the message). }
+        link: { type: string, example: 'https://wa.me/201000000001?text=My%20verification%20code%20is%207K3Q-9XPD' }
+        app_link: { type: string, example: 'whatsapp://send?phone=201000000001&text=...' }
+        reference: { type: string }
+        expected_phone: { type: string }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        phone_number: { type: string, example: '+201555555555', description: The proven number. Present only when `verified`. }
+        verified_at: { type: string, format: date-time }
+        note: { type: string }
+    Number:
+      type: object
+      properties:
+        status: { type: string, enum: [not_registered, starting, awaiting_scan, connected, offline, logged_out] }
+        number: { type: string, nullable: true, example: '+201000000001', description: The number that is currently verifying people. }
+        connected_since: { type: string, format: date-time }
+        registration:
+          type: object
+          description: Present while a QR is on screen, and for ten minutes after it ends.
+          properties:
+            status: { type: string, enum: [starting, awaiting_scan, paired, failed, expired, canceled] }
+            replaces_current_number: { type: boolean }
+            expires_at: { type: string, format: date-time }
+            qr:
+              type: object
+              properties:
+                payload: { type: string }
+                expires_at: { type: string, format: date-time }
+                svg_data_uri: { type: string, description: 'Ready for an <img src>.' }
+                png_data_uri: { type: string }
+            failure_reason: { type: string, enum: [number_in_use, pairing_rejected, whatsapp_unavailable, internal_error] }
+            failure_message: { type: string }
+        message: { type: string }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: number_not_registered }
+            message: { type: string }
+            request_id: { type: string }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: A plan limit was hit (`rate_limited` or `too_many_pending`). Honour `Retry-After`.
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds to wait. }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unavailable:
+      description: '`capacity`, `busy` or `worker_unavailable`: retry after `Retry-After` seconds.'
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds to wait. }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

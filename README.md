@@ -1,0 +1,53 @@
+# WhatsApp Number Verification: code samples
+
+Working examples for the [WhatsApp Number Verification API](https://rapidapi.com/2sra3-2sra3-default/api/whatsapp-number-verification1). The API checks that someone really owns the WhatsApp number they gave you, without an SMS code. Your user taps a link, WhatsApp opens with a message already typed, they press send, and you get their verified number back.
+
+We built it at [2sra3](https://2sra3.com), where shop owners sign up with their WhatsApp number and we check it through WhatsApp itself. The API is a separate product around the same idea.
+
+## How it works
+
+1. **Register one number, once.** `POST /v1/number` returns a QR code. You scan it from WhatsApp, under Settings, Linked devices. That number is the one your users will message. Scanning another number later replaces it.
+2. **Start a verification.** `POST /v1/verifications` gives you a `code` and a ready-made `link` (`https://wa.me/...`). Put the link behind a button.
+3. **Ask if it is verified.** `GET /v1/verifications/{id}?wait=20` waits up to 20 seconds for the message and tells you `verified: true` with the number that sent it. If it comes back `pending`, call it again.
+
+The number you get back is the one WhatsApp saw the message come from. It isn't something the user typed.
+
+## Run a sample
+
+Each sample uses plain `fetch` / `requests` / `curl`, with no dependencies.
+
+You need a RapidAPI key from the listing page. Then:
+
+```bash
+export WAVERIFY_BASE_URL=https://whatsapp-number-verification1.p.rapidapi.com
+export RAPIDAPI_KEY=your-key
+export RAPIDAPI_HOST=whatsapp-number-verification1.p.rapidapi.com
+
+# Node 18+
+node examples/node/verify.mjs register   # writes qr.png: scan it once
+node examples/node/verify.mjs verify     # prints the link, waits until it's verified
+
+# Python 3
+python examples/python/verify.py register
+python examples/python/verify.py verify
+
+# PHP 8
+php examples/php/verify.php register
+php examples/php/verify.php verify
+```
+
+There is also a Postman collection in `examples/postman`, and the full OpenAPI description in `openapi.yaml`.
+
+## Things worth knowing
+
+- Use a number that is only for this. A cheap spare SIM is fine. It is linked as a quiet extra device, it never sends anything, and it only looks for the code. The text of messages isn't stored.
+- The person being verified has to press send themselves, so nobody can be verified behind their back.
+- A code works once and lasts 10 minutes unless you change it (1 to 30 minutes).
+- It proves someone controls that WhatsApp number right now. It isn't an ID check.
+- It uses WhatsApp's linked-devices feature, not the official Business API, so WhatsApp could change how that behaves. We aren't affiliated with or endorsed by WhatsApp or Meta.
+
+Questions, or a number that won't link? Write to 2sra3.automail@gmail.com or message us through the marketplace.
+
+## License
+
+MIT. See `LICENSE`.

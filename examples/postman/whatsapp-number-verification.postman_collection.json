@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "WhatsApp Number Verification API",
+    "description": "Register one WhatsApp number by QR, get a wa.me link and code for each user, and ask whether it is verified. Set the collection variables: baseUrl and either apiKey (direct) or rapidApiKey + rapidApiHost (RapidAPI).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://YOUR-HOST.p.rapidapi.com" },
+    { "key": "apiKey", "value": "" },
+    { "key": "rapidApiKey", "value": "" },
+    { "key": "rapidApiHost", "value": "" },
+    { "key": "verificationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Register number (QR)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "X-RapidAPI-Key", "value": "{{rapidApiKey}}" },
+          { "key": "X-RapidAPI-Host", "value": "{{rapidApiHost}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/v1/number", "host": ["{{baseUrl}}"], "path": ["v1", "number"] },
+        "description": "Returns a QR code. Scan it in WhatsApp > Linked devices. Registering again replaces your number."
+      }
+    },
+    {
+      "name": "2. Number status",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "X-RapidAPI-Key", "value": "{{rapidApiKey}}" },
+          { "key": "X-RapidAPI-Host", "value": "{{rapidApiHost}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/v1/number", "host": ["{{baseUrl}}"], "path": ["v1", "number"] },
+        "description": "Poll until status is connected."
+      }
+    },
+    {
+      "name": "3. Get verification link and code",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "type": "text/javascript", "exec": ["const j = pm.response.json();", "if (j.id) pm.collectionVariables.set('verificationId', j.id);"] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "X-RapidAPI-Key", "value": "{{rapidApiKey}}" },
+          { "key": "X-RapidAPI-Host", "value": "{{rapidApiHost}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"reference\": \"user-42\",\n  \"ttl_seconds\": 600\n}" },
+        "url": { "raw": "{{baseUrl}}/v1/verifications", "host": ["{{baseUrl}}"], "path": ["v1", "verifications"] },
+        "description": "Returns code, link (wa.me) and send_to. Optional: expected_phone, reference, ttl_seconds, message."
+      }
+    },
+    {
+      "name": "4. Is verified?",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "X-RapidAPI-Key", "value": "{{rapidApiKey}}" },
+          { "key": "X-RapidAPI-Host", "value": "{{rapidApiHost}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/v1/verifications/{{verificationId}}", "host": ["{{baseUrl}}"], "path": ["v1", "verifications", "{{verificationId}}"] },
+        "description": "The id can also be the code itself (7K3Q-9XPD)."
+      }
+    },
+    {
+      "name": "Remove number",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "X-API-Key", "value": "{{apiKey}}" },
+          { "key": "X-RapidAPI-Key", "value": "{{rapidApiKey}}" },
+          { "key": "X-RapidAPI-Host", "value": "{{rapidApiHost}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/v1/number", "host": ["{{baseUrl}}"], "path": ["v1", "number"] }
+      }
+    }
+  ]
+}
