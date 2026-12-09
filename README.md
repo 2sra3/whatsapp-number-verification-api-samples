@@ -4,6 +4,8 @@ Working examples for the [WhatsApp Number Verification API](https://rapidapi.com
 
 We built it at [2sra3](https://2sra3.com), where shop owners sign up with their WhatsApp number and we check it through WhatsApp itself. The API is a separate product around the same idea.
 
+> **Beta.** The free plan is open now, and the paid plans open when the beta is over. If something doesn't work for you, open an issue here or write to 2sra3.automail@gmail.com and a person will look at it.
+
 ## How it works
 
 1. **Register one number, once.** `POST /v1/number` returns a QR code. You scan it from WhatsApp, under Settings, Linked devices. That number is the one your users will message. Scanning another number later replaces it.
