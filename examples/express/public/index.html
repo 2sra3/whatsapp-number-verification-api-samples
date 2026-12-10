@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up or log in with WhatsApp</title>
+<style>
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 440px; margin: 60px auto; padding: 0 20px; color: #12302f; }
+  button, a.btn { display: block; width: 100%; padding: 14px; margin: 10px 0; border-radius: 10px; border: 0; background: #157a61; color: #fff; font-size: 17px; text-align: center; text-decoration: none; cursor: pointer; }
+  button.ghost { background: #fff; color: #157a61; border: 1.5px solid #157a61; }
+  .code { font: 600 22px ui-monospace, monospace; letter-spacing: .05em; }
+  .muted { color: #51615f; font-size: 15px; }
+</style>
+</head>
+<body>
+<h1>Welcome</h1>
+<div id="box"></div>
+<script>
+const box = document.getElementById('box');
+const show = (html) => { box.innerHTML = html; };
+
+async function home() {
+  const me = await fetch('/me');
+  if (me.ok) {
+    const { phone } = await me.json();
+    show(`<p>Signed in as <strong>${phone}</strong></p><button class="ghost" id="out">Log out</button>`);
+    document.getElementById('out').onclick = async () => { await fetch('/logout', { method: 'POST' }); home(); };
+    return;
+  }
+  show(`<button id="signup">Sign up with WhatsApp</button><button class="ghost" id="login">Log in with WhatsApp</button>`);
+  document.getElementById('signup').onclick = () => start('signup');
+  document.getElementById('login').onclick = () => start('login');
+}
+
+async function start(mode) {
+  show('<p>One moment...</p>');
+  const res = await fetch('/auth/whatsapp/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode }) });
+  if (!res.ok) return fail('We could not start that. Please try again in a minute.');
+  const v = await res.json();
+  show(`<p>Tap the button, then press send in WhatsApp.</p>
+        <a class="btn" href="${v.link}" target="_blank" rel="noopener">Open WhatsApp</a>
+        <p class="muted">On a computer, send this code to ${v.send_to} from your phone:</p><p class="code">${v.code}</p>
+        <p class="muted" id="state">Waiting for your message...</p>`);
+  poll(v.attempt);
+}
+
+async function poll(attempt) {
+  while (true) {
+    const res = await fetch('/auth/whatsapp/status?attempt=' + attempt);
+    const r = await res.json();
+    if (r.status === 'verified') return home();
+    if (r.status === 'no_account') return fail(`There is no account for ${r.phone} yet. Sign up first.`);
+    if (r.status === 'expired' || r.status === 'unknown_attempt' || r.status === 'error') return fail('That one timed out. Please start again.');
+    // "pending": the server held the call for up to 20 seconds, ask again.
+  }
+}
+
+function fail(message) {
+  show(`<p>${message}</p><button id="back">Back</button>`);
+  document.getElementById('back').onclick = home;
+}
+home();
+</script>
+</body>
+</html>

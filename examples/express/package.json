@@ -1,0 +1,9 @@
+{
+  "name": "whatsapp-login-express",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sign up and log in with WhatsApp in an Express app, no OTP, using Authenticate Users with WhatsApp (No OTP).",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "express": "^4.21.0" }
+}

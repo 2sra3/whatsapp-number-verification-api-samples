@@ -4,7 +4,7 @@ Working examples for the [Authenticate Users with WhatsApp (No OTP)](https://rap
 
 This is not a number checker. It doesn't tell you whether a number has a WhatsApp account, it proves the person in front of your form holds it. For a sign-up, create the account with the number you get back. For a login, sign in the account that has that number.
 
-We built it at [2sra3](https://2sra3.com), where shop owners sign up and log in with their WhatsApp number and we check it through WhatsApp itself. The API is a separate product around the same idea. Guides: [how it works, with code](https://verify.2sra3.com/guide/), [a WhatsApp alternative to SMS OTP codes](https://verify.2sra3.com/whatsapp-otp-alternative/), [how to add "Log in with WhatsApp" to your app](https://verify.2sra3.com/login-with-whatsapp-api/).
+We built it at [2sra3](https://2sra3.com), where shop owners sign up and log in with their WhatsApp number and we check it through WhatsApp itself. The API is a separate product around the same idea. Guides: [all of them](https://verify.2sra3.com/guides/), [how it works, with code](https://verify.2sra3.com/guide/), [a WhatsApp alternative to SMS OTP codes](https://verify.2sra3.com/whatsapp-otp-alternative/), [how to add "Log in with WhatsApp" to your app](https://verify.2sra3.com/login-with-whatsapp-api/).
 
 > **Beta.** The free plan is open now, and the paid plans open when the beta is over. If something doesn't work for you, open an issue here or write to 2sra3.automail@gmail.com and a person will look at it.
 
@@ -16,7 +16,21 @@ We built it at [2sra3](https://2sra3.com), where shop owners sign up and log in 
 
 The number you get back is the one WhatsApp saw the message come from. It isn't something the user typed.
 
-## Run a sample
+## Full sign-up and login examples
+
+Each one is a small working app where people sign up or log in with WhatsApp, with a written walk-through.
+
+| Stack | Code | Walk-through |
+|---|---|---|
+| Node.js, Express | [`examples/express`](examples/express) | [Log in with WhatsApp in Node.js and Express](https://verify.2sra3.com/nodejs-whatsapp-login/) |
+| Python, Flask | [`examples/flask`](examples/flask) | [Log in with WhatsApp in Python and Flask](https://verify.2sra3.com/python-whatsapp-login/) |
+| Next.js (App Router) | [`examples/nextjs`](examples/nextjs) | [Log in with WhatsApp in Next.js](https://verify.2sra3.com/nextjs-whatsapp-login/) |
+| PHP (works the same in Laravel and WordPress) | [`examples/php-login`](examples/php-login) | [Log in with WhatsApp in PHP](https://verify.2sra3.com/php-whatsapp-login/) |
+| n8n (and Make, Zapier, Bubble, FlutterFlow) | [`examples/n8n`](examples/n8n) | [Log in with WhatsApp, no code](https://verify.2sra3.com/n8n-whatsapp-login/) |
+
+The Express and Flask apps were tested against a local stand-in for the API. The Next.js, PHP and n8n files are written to the same two calls but have not been run in a full app yet, so tell us if something doesn't fit your setup.
+
+## Run a command-line sample
 
 Each sample uses plain `fetch` / `requests` / `curl`, with no dependencies.
 
