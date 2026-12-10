@@ -4,7 +4,7 @@ Working examples for the [Authenticate Users with WhatsApp (No OTP)](https://rap
 
 This is not a number checker. It doesn't tell you whether a number has a WhatsApp account, it proves the person in front of your form holds it. For a sign-up, create the account with the number you get back. For a login, sign in the account that has that number.
 
-We built it at [2sra3](https://2sra3.com), where shop owners sign up and log in with their WhatsApp number and we check it through WhatsApp itself. The API is a separate product around the same idea. Guides: [how it works, with code](https://wa-verify-site.pages.dev/guide/), [a WhatsApp alternative to SMS OTP codes](https://wa-verify-site.pages.dev/whatsapp-otp-alternative/), [how to add "Log in with WhatsApp" to your app](https://wa-verify-site.pages.dev/login-with-whatsapp-api/).
+We built it at [2sra3](https://2sra3.com), where shop owners sign up and log in with their WhatsApp number and we check it through WhatsApp itself. The API is a separate product around the same idea. Guides: [how it works, with code](https://verify.2sra3.com/guide/), [a WhatsApp alternative to SMS OTP codes](https://verify.2sra3.com/whatsapp-otp-alternative/), [how to add "Log in with WhatsApp" to your app](https://verify.2sra3.com/login-with-whatsapp-api/).
 
 > **Beta.** The free plan is open now, and the paid plans open when the beta is over. If something doesn't work for you, open an issue here or write to 2sra3.automail@gmail.com and a person will look at it.
 
