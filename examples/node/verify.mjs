@@ -1,4 +1,4 @@
-// WhatsApp Number Verification API: end-to-end example (Node 18+, no dependencies).
+// Authenticate Users with WhatsApp (No OTP): end-to-end example (Node 18+, no dependencies).
 //
 //   node verify.mjs register              register your number (writes qr.png, scan it from WhatsApp > Linked devices)
 //   node verify.mjs verify [+2010...]     create a verification, print the link, wait until it is verified

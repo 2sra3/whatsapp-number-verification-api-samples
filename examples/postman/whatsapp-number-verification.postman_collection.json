@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "WhatsApp Number Verification API",
+    "name": "Authenticate Users with WhatsApp (No OTP)",
     "description": "Register one WhatsApp number by QR, get a wa.me link and code for each user, and ask whether it is verified. Set the collection variables: baseUrl and either apiKey (direct) or rapidApiKey + rapidApiHost (RapidAPI).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

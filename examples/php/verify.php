@@ -1,6 +1,6 @@
 <?php
 /**
- * WhatsApp Number Verification API: end-to-end example (PHP 7.4+ with the curl extension).
+ * Authenticate Users with WhatsApp (No OTP): end-to-end example (PHP 7.4+ with the curl extension).
  *
  *   php verify.php register            register your number (writes qr.png, scan it from WhatsApp > Linked devices)
  *   php verify.php verify [+2010...]   create a verification, print the link, wait until it is verified

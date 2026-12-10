@@ -1,10 +1,10 @@
 # Sign up and log in with WhatsApp: code samples
 
-Working examples for the [WhatsApp Number Verification API](https://rapidapi.com/2sra3-2sra3-default/api/whatsapp-number-verification1). It lets people sign up or log in with WhatsApp, without an SMS code. Your user taps a link, WhatsApp opens with a message already typed, they press send from their own number, and you get that number back, confirmed by WhatsApp itself.
+Working examples for the [Authenticate Users with WhatsApp (No OTP)](https://rapidapi.com/2sra3-2sra3-default/api/authenticate-users-with-whatsapp-no-otp). It lets people sign up or log in with WhatsApp, without an SMS code. Your user taps a link, WhatsApp opens with a message already typed, they press send from their own number, and you get that number back, confirmed by WhatsApp itself.
 
 This is not a number checker. It doesn't tell you whether a number has a WhatsApp account, it proves the person in front of your form holds it. For a sign-up, create the account with the number you get back. For a login, sign in the account that has that number.
 
-We built it at [2sra3](https://2sra3.com), where shop owners sign up and log in with their WhatsApp number and we check it through WhatsApp itself. The API is a separate product around the same idea.
+We built it at [2sra3](https://2sra3.com), where shop owners sign up and log in with their WhatsApp number and we check it through WhatsApp itself. The API is a separate product around the same idea. Guides: [how it works, with code](https://wa-verify-site.pages.dev/guide/), [a WhatsApp alternative to SMS OTP codes](https://wa-verify-site.pages.dev/whatsapp-otp-alternative/), [how to add "Log in with WhatsApp" to your app](https://wa-verify-site.pages.dev/login-with-whatsapp-api/).
 
 > **Beta.** The free plan is open now, and the paid plans open when the beta is over. If something doesn't work for you, open an issue here or write to 2sra3.automail@gmail.com and a person will look at it.
 
@@ -23,9 +23,9 @@ Each sample uses plain `fetch` / `requests` / `curl`, with no dependencies.
 You need a RapidAPI key from the listing page. Then:
 
 ```bash
-export WAVERIFY_BASE_URL=https://whatsapp-number-verification1.p.rapidapi.com
+export WAVERIFY_BASE_URL=https://authenticate-users-with-whatsapp-no-otp.p.rapidapi.com
 export RAPIDAPI_KEY=your-key
-export RAPIDAPI_HOST=whatsapp-number-verification1.p.rapidapi.com
+export RAPIDAPI_HOST=authenticate-users-with-whatsapp-no-otp.p.rapidapi.com
 
 # Node 18+
 node examples/node/verify.mjs register   # writes qr.png: scan it once

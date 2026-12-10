@@ -1,4 +1,4 @@
-"""WhatsApp Number Verification API: end-to-end example (Python 3.8+, needs `pip install requests`).
+"""Authenticate Users with WhatsApp (No OTP): end-to-end example (Python 3.8+, needs `pip install requests`).
 
     python verify.py register            register your number (writes qr.png, scan it from WhatsApp > Linked devices)
     python verify.py verify [+2010...]   create a verification, print the link, wait until it is verified

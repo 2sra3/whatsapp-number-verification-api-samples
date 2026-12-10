@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: WhatsApp Number Verification API
+  title: Authenticate Users with WhatsApp (No OTP)
   version: 2.0.0
   description: |
-    Check that someone really owns the WhatsApp number they gave you. They tap a link, send one pre-typed message, and you get the verified number back.
+    Let people sign up or log in with WhatsApp. They tap a link, send one pre-typed message from their own number, and you get back the number WhatsApp confirmed. This is not a number checker: it does not tell you whether a number has a WhatsApp account, it proves the person in front of your form holds the number right now.
 
     **Three steps**
 
@@ -19,7 +19,7 @@ info:
   contact:
     name: API support
 servers:
-  - url: https://whatsapp-number-verification1.p.rapidapi.com
+  - url: https://authenticate-users-with-whatsapp-no-otp.p.rapidapi.com
     description: RapidAPI
 tags:
   - name: Number
